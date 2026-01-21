@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Document Chatbot</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .chat-box {
+            height: 350px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #fafafa;
+        }
+
+        .message {
+            margin-bottom: 12px;
+        }
+
+        .user {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .assistant {
+            color: #0b5ed7;
+        }
+
+        .system {
+            color: #888;
+            font-style: italic;
+        }
+
+        .upload-container {
+            margin-bottom: 10px;
+        }
+
+        .upload-label {
+            cursor: pointer;
+            color: #0b5ed7;
+            font-weight: bold;
+        }
+
+        #file-preview {
+            margin-top: 5px;
+            display: none;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logout {
+            font-size: 14px;
+        }
+
+        .response-time {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Top bar -->
+    <div class="top-bar">
+        <h2>
+            {% if user %}
+                Welcome {{ user }} 👋 How can I assist you?
+            {% else %}
+                Welcome 👋 How can I assist you?
+            {% endif %}
+        </h2>
+
+        {% if user %}
+            <a class="logout" href="/logout">Logout</a>
+        {% else %}
+            <a class="logout" href="/login">Login</a>
+        {% endif %}
+    </div>
+
+    <!-- Chat history -->
+    <div class="chat-box">
+        {% for msg in history %}
+            <div class="message">
+                {% if msg.role == "user" %}
+                    <div class="user">You:</div>
+                    <div>{{ msg.content }}</div>
+                {% elif msg.role == "assistant" %}
+                    <div class="assistant">Assistant:</div>
+                    <div>{{ msg.content }}</div>
+                {% else %}
+                    <div class="system">Document loaded.</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Upload + Chat Form -->
+    <form method="post" action="/analyze" enctype="multipart/form-data">
+
+        <!-- Upload -->
+        <div class="upload-container">
+            <label class="upload-label" for="file-input">➕ Upload PDF / Image</label>
+            <input
+                id="file-input"
+                type="file"
+                name="file"
+                accept=".pdf,.png,.jpg,.jpeg"
+                style="display:none"
+                onchange="showFileName(this)"
+            >
+
+            <div id="file-preview">
+                📄 <span id="file-name"></span>
+                <button type="button" onclick="removeFile()">❌</button>
+            </div>
+
+            {% if uploaded_file %}
+                <div style="margin-top:5px;">
+                    Current document: <strong>{{ uploaded_file }}</strong>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Query input -->
+        <div class="input-row">
+            <input
+                type="text"
+                name="query"
+                placeholder="Ask a question about the document..."
+                required
+            >
+            <button type="submit">Ask</button>
+        </div>
+    </form>
+
+    {% if response_time %}
+        <div class="response-time">
+            Response generated in {{ response_time }} seconds
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+function showFileName(input) {
+    if (input.files.length > 0) {
+        document.getElementById("file-name").innerText = input.files[0].name;
+        document.getElementById("file-preview").style.display = "inline-block";
+    }
+}
+
+function removeFile() {
+    const input = document.getElementById("file-input");
+    input.value = "";
+    document.getElementById("file-preview").style.display = "none";
+}
+</script>
+
+</body>
+</html>
+
